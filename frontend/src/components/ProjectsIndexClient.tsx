@@ -7,7 +7,7 @@ import { ArrowUpRight } from "lucide-react";
 import type { Profile, Project } from "@/types/portfolio";
 import { firstSentence, splitTitle } from "@/lib/hooks";
 import { SubHeader } from "./cinema/SubHeader";
-import { CropMarks, EASE, MaskLine, TiltCard } from "./cinema/ui";
+import { CropMarks, EASE, FramedImage, MaskLine, TiltCard } from "./cinema/ui";
 
 const FILTERS: { key: string; label: string; test: (p: Project) => boolean }[] = [
   { key: "all", label: "All", test: () => true },
@@ -75,12 +75,11 @@ export function ProjectsIndexClient({ projects, profile }: { projects: Project[]
                       <TiltCard max={8} className="rounded-[22px]">
                         <div className="relative aspect-[16/11] overflow-hidden rounded-[22px] border border-ivory/10 bg-ink-700 shadow-[0_40px_80px_-30px_rgba(0,0,0,0.9)]">
                           {p.image_url ? (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img src={p.image_url} alt={p.title} loading="lazy" className="h-full w-full object-cover transition-transform duration-[1.4s] ease-out group-hover:scale-[1.08]" />
+                            <FramedImage src={p.image_url} alt={p.title} />
                           ) : (
                             <div className="flex h-full w-full items-center justify-center font-display text-6xl italic text-gold/70">{main.slice(0, 2)}</div>
                           )}
-                          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/70 via-transparent to-transparent" />
+                          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/40 via-transparent to-ink/30" />
                           <CropMarks className="opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
                           <span className="slate absolute left-5 top-5 text-ivory/80">No. {String(i + 1).padStart(2, "0")}</span>
                           {p.featured && <span className="chip absolute right-4 top-4 bg-ink/60 text-gold backdrop-blur">Featured</span>}

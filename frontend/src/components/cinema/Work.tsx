@@ -6,7 +6,7 @@ import { motion, MotionValue, useScroll, useTransform } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import type { Project } from "@/types/portfolio";
 import { firstSentence, splitTitle, useMediaQuery } from "@/lib/hooks";
-import { Chapter, CropMarks, EASE } from "./ui";
+import { Chapter, CropMarks, EASE, FramedImage } from "./ui";
 
 const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
@@ -15,20 +15,13 @@ function Poster({ project, index }: { project: Project; index: number }) {
   return (
     <div className="relative aspect-[16/10] overflow-hidden rounded-[26px] border border-ivory/10 bg-ink-700 shadow-[0_50px_100px_-30px_rgba(0,0,0,0.95)]">
       {project.image_url ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={project.image_url}
-          alt={project.title}
-          loading="lazy"
-          className="h-full w-full object-cover transition-transform duration-[1.4s] ease-out group-hover:scale-[1.08]"
-          style={{ filter: "saturate(0.9) contrast(1.04)" }}
-        />
+        <FramedImage src={project.image_url} alt={project.title} />
       ) : (
         <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-ink-600 to-ink-900 font-display text-7xl italic text-gold/80">
           {main.slice(0, 2)}
         </div>
       )}
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/5 to-ink/30" />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/40 via-transparent to-ink/40" />
       <CropMarks className="opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
       <div className="absolute left-5 right-5 top-5 flex items-center justify-between">
         <span className="slate text-ivory/80">Reel 03.{String(index + 1).padStart(2, "0")}</span>
@@ -92,12 +85,13 @@ function ReelCard({ project, index, x }: { project: Project; index: number; x: M
   const rotateY = useTransform(x, (v) => Math.max(-42, Math.min(42, offset(v) * 46)));
   const scale = useTransform(x, (v) => 1 - Math.min(0.18, Math.abs(offset(v)) * 0.22));
   const z = useTransform(x, (v) => -Math.min(260, Math.abs(offset(v)) * 320));
-  const opacity = useTransform(x, (v) => 1 - Math.min(0.55, Math.abs(offset(v)) * 0.6));
+  // Dim side cards with brightness, not opacity, so the 3D scene never shows through them.
+  const filter = useTransform(x, (v) => `brightness(${1 - Math.min(0.55, Math.abs(offset(v)) * 0.6)})`);
 
   return (
     <motion.div
       ref={ref}
-      style={{ rotateY, scale, z, opacity, transformPerspective: 1400 }}
+      style={{ rotateY, scale, z, filter, transformPerspective: 1400 }}
       className="w-[min(42vw,600px)] shrink-0"
     >
       <Link href={`/projects/${project.id}`} className="group block">

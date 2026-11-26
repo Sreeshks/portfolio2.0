@@ -184,6 +184,43 @@ export function Magnetic({ children, strength = 0.3 }: { children: React.ReactNo
   );
 }
 
+/* ───────────── Image that always shows in full ─────────────
+   Tall phone screenshots and wide banners both fit inside any frame:
+   the full image is contained, and a blurred copy of itself fills the
+   letterbox space behind it. */
+
+export function FramedImage({
+  src,
+  alt,
+  className = "",
+  lazy = true,
+}: {
+  src: string;
+  alt: string;
+  className?: string;
+  lazy?: boolean;
+}) {
+  return (
+    <div className={`absolute inset-0 overflow-hidden bg-ink-800 ${className}`}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={src}
+        alt=""
+        aria-hidden="true"
+        loading={lazy ? "lazy" : undefined}
+        className="absolute inset-0 h-full w-full scale-125 object-cover opacity-45 blur-2xl"
+      />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={src}
+        alt={alt}
+        loading={lazy ? "lazy" : undefined}
+        className="relative h-full w-full object-contain transition-transform duration-[1.4s] ease-out group-hover:scale-[1.05]"
+      />
+    </div>
+  );
+}
+
 /* ───────────── Corner crop marks (film frame) ───────────── */
 
 export function CropMarks({ className = "" }: { className?: string }) {
