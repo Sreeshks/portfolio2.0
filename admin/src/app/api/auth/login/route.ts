@@ -1,0 +1,42 @@
+import { NextRequest, NextResponse } from "next/server";
+
+const BACKEND_URL = process.env.BACKEND_API_URL || "http://localhost:8000";
+
+export async function POST(request: NextRequest) {
+  try {
+    const rawBody = await request.json();
+    // Sanitise: trim whitespace that browser autocomplete can inject
+    const body = {
+      ...rawBody,
+      username: typeof rawBody.username === "string" ? rawBody.username.trim() : rawBody.username,
+    };
+    const res = await fetch(`${BACKEND_URL}/api/auth/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+
+    const data = await res.json();
+    if (!res.ok) {
+      return NextResponse.json(
+        { detail: data.detail || "Invalid credentials" },
+        { status: res.status }
+      );
+    }
+
+    const response = NextResponse.json({ ok: true });
+    response.cookies.set("admin_token", data.access_token, {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      path: "/",
+      maxAge: 60 * 60 * 24, // 24 hours
+    });
+    return response;
+  } catch {
+    return NextResponse.json(
+      { detail: "Unable to connect to authentication server" },
+      { status: 502 }
+    );
+  }
+}

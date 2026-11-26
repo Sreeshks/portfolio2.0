@@ -1,0 +1,79 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    color: #1c1f24;
+    background: linear-gradient(135deg, #f5f7fa 0%, #e4e9f0 48%, #c9d1d9 100%);
+    min-height: 100vh;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+}
+
+@layer components {
+  .glass-card {
+    @apply bg-white/40 backdrop-blur-xl border border-white/80 rounded-2xl shadow-glass;
+  }
+
+  .glass-input {
+    @apply w-full rounded-xl bg-white/60 backdrop-blur-md border border-white/80 px-4 py-2.5 text-sm text-[#1c1f24] placeholder:text-silver-500/70 focus:outline-none focus:ring-2 focus:ring-silver-400/60 focus:bg-white/80 transition;
+  }
+
+  .silver-btn {
+    @apply relative overflow-hidden inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-[#1c1f24] border border-white/90 shadow-glass-sm transition-all duration-300;
+    background: linear-gradient(135deg, #ffffff 0%, #e2e7ed 50%, #cfd6df 100%);
+  }
+
+  .silver-btn::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -120%;
+    width: 60%;
+    height: 100%;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(255, 255, 255, 0.85),
+      transparent
+    );
+    transform: skewX(-20deg);
+    transition: left 0.6s ease;
+  }
+
+  .silver-btn:hover::after {
+    left: 140%;
+  }
+
+  .silver-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 10px 24px rgba(28, 31, 36, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  }
+
+  .silver-btn-primary {
+    @apply relative overflow-hidden inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-white border border-white/30 shadow-glass-sm transition-all duration-300;
+    background: linear-gradient(135deg, #2b3038 0%, #1c1f24 60%, #3a414c 100%);
+  }
+
+  .silver-btn-primary::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -120%;
+    width: 60%;
+    height: 100%;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(255, 255, 255, 0.25),
+      transparent
+    );
+    transform: skewX(-20deg);
+    transition: left 0.6s ease;
+  }
+
+  .silver-btn-primary:hover::after {
+    left: 140%;
+  }
+}
