@@ -367,6 +367,7 @@ export function HeroSection({
                             className={`w-full h-full rounded-full ${
                               current.isProfile ? "object-cover" : "object-contain p-4"
                             }`}
+                            style={current.isProfile ? { objectPosition: "50% 22%" } : undefined}
                           />
                         ) : (
                           <div className="w-full h-full rounded-full bg-gradient-to-br from-slate-800/80 to-[#06080c] flex flex-col items-center justify-center gap-2">
