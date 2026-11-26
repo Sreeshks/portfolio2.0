@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useRef } from "react";
-import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { motion, useScroll, useTransform } from "framer-motion";
+import { useReducedMotion } from "@/lib/motion";
 import { ArrowDownRight, Award, FileText, Github, Layers, Linkedin, MapPin, Sparkles } from "lucide-react";
 import type { Profile, Project } from "@/types/portfolio";
 import { AWARDS } from "@/lib/awards";

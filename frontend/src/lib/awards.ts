@@ -50,3 +50,6 @@ export const AWARDS: AwardItem[] = [
     imageUrl: "https://i.ibb.co/TM8ZDVrn/bnb-hack-ai-chronicle.jpg",
   },
 ];
+
+/** Total hackathons participated in (awards above are the ones that placed). */
+export const HACKATHONS_PARTICIPATED = 9;

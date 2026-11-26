@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { AnimatePresence, useReducedMotion } from "framer-motion";
+import { AnimatePresence } from "framer-motion";
+import { useReducedMotion } from "@/lib/motion";
 import { portfolioApi } from "@/lib/api";
 import { lockScroll } from "@/lib/scroll";
 import type { Experience, Profile, Project, Skill } from "@/types/portfolio";

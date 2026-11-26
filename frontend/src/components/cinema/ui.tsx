@@ -1,13 +1,8 @@
 "use client";
 
 import React, { useRef } from "react";
-import {
-  motion,
-  useMotionTemplate,
-  useMotionValue,
-  useReducedMotion,
-  useSpring,
-} from "framer-motion";
+import { motion, useMotionTemplate, useMotionValue, useSpring } from "framer-motion";
+import { useReducedMotion } from "@/lib/motion";
 
 export const EASE = [0.16, 1, 0.3, 1] as const;
 

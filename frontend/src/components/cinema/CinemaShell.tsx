@@ -3,7 +3,7 @@
 import React, { Component, useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import Lenis from "lenis";
-import { useReducedMotion } from "framer-motion";
+import { useReducedMotion } from "@/lib/motion";
 import { lenisRef } from "@/lib/scroll";
 import { Cursor } from "./Cursor";
 

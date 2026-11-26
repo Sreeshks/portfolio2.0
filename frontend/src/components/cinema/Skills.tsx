@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
+import { useReducedMotion } from "@/lib/motion";
 import type { Skill } from "@/types/portfolio";
 import { Chapter, EASE, TiltCard } from "./ui";
 

@@ -1,9 +1,10 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { animate, motion, MotionValue, useInView, useScroll, useTransform } from "framer-motion";
+import { motion, MotionValue, useInView, useScroll, useTransform } from "framer-motion";
+import { useReducedMotion } from "@/lib/motion";
 import type { Experience, Profile, Project, Skill } from "@/types/portfolio";
-import { AWARDS } from "@/lib/awards";
+import { AWARDS, HACKATHONS_PARTICIPATED } from "@/lib/awards";
 import { Chapter, EASE } from "./ui";
 
 function Word({ word, range, progress }: { word: string; range: [number, number]; progress: MotionValue<number> }) {
@@ -17,15 +18,31 @@ function Word({ word, range, progress }: { word: string; range: [number, number]
   );
 }
 
-function CountUp({ to, from = 0, suffix = "" }: { to: number; from?: number; suffix?: string }) {
+function CountUp({ to, suffix = "" }: { to: number; suffix?: string }) {
   const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true, margin: "-10%" });
-  const [val, setVal] = useState(from);
+  const inView = useInView(ref, { once: true, amount: 0.3 });
+  const reduced = useReducedMotion();
+  const [val, setVal] = useState(0);
+
   useEffect(() => {
     if (!inView) return;
-    const c = animate(from, to, { duration: 2.2, ease: EASE, onUpdate: (v) => setVal(Math.round(v)) });
-    return () => c.stop();
-  }, [inView, from, to]);
+    if (reduced) {
+      setVal(to);
+      return;
+    }
+    // Time-based count, independent of the animation library and frame rate.
+    let raf = 0;
+    const start = performance.now();
+    const DURATION = 1800;
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / DURATION);
+      setVal(Math.round(to * (1 - Math.pow(1 - t, 3))));
+      if (t < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [inView, reduced, to]);
+
   return (
     <span ref={ref} className="tabular-nums">
       {val}
@@ -56,9 +73,10 @@ export function About({
 
   const stats = [
     { value: <CountUp to={projects.length} suffix="+" />, label: "Projects shipped" },
+    { value: <CountUp to={HACKATHONS_PARTICIPATED} />, label: "Hackathons" },
     { value: <CountUp to={AWARDS.length} />, label: "Awards & honors" },
     { value: <CountUp to={skills.length} />, label: "Tools in the kit" },
-    { value: <CountUp from={since - 24} to={since} />, label: "Building since" },
+    { value: <span className="tabular-nums">{since}</span>, label: "Building since" },
   ];
 
   return (
@@ -86,7 +104,7 @@ export function About({
           </p>
         </div>
 
-        <div className="mt-24 grid grid-cols-2 border-t border-ivory/10 lg:grid-cols-4">
+        <div className="mt-24 grid grid-cols-2 border-t border-ivory/10 sm:grid-cols-3 lg:grid-cols-5">
           {stats.map((s, i) => (
             <motion.div
               key={s.label}
@@ -94,9 +112,13 @@ export function About({
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 1, delay: i * 0.1, ease: EASE }}
-              className={`space-y-3 py-10 pr-6 ${i > 0 ? "lg:border-l lg:border-ivory/10 lg:pl-8" : ""} ${i % 2 ? "border-l border-ivory/10 pl-6 lg:pl-8" : ""}`}
+              className={`space-y-3 border-b border-ivory/10 py-10 pl-6 first:pl-0 lg:border-b-0 ${
+                i > 0 ? "border-l" : ""
+              } ${i === 2 ? "max-sm:border-l-0 max-sm:pl-0" : ""} ${i === 3 ? "sm:max-lg:border-l-0 sm:max-lg:pl-0" : ""} ${
+                i === 4 ? "max-sm:col-span-2 max-sm:border-l-0 max-sm:pl-0" : ""
+              }`}
             >
-              <div className="font-display text-[clamp(3rem,6vw,5.5rem)] leading-none text-ivory">{s.value}</div>
+              <div className="font-display text-[clamp(3rem,5.5vw,5rem)] leading-none text-ivory">{s.value}</div>
               <div className="slate">{s.label}</div>
             </motion.div>
           ))}
