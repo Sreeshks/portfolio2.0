@@ -3,165 +3,150 @@
 @tailwind utilities;
 
 :root {
-  --bg-obsidian: #06080c;
-  --bg-surface: #0c1017;
-  --accent-sapphire: #0ea5e9;
-  --accent-amber: #d97706;
+  --ink: #0a0907;
+  --ivory: #f3ece0;
+  --mist: #a39a8c;
+  --ember: #ff7a3d;
+  --gold: #f2b56b;
+  --teal: #4fd1c5;
+  --line: rgba(243, 236, 224, 0.1);
+  --line-strong: rgba(243, 236, 224, 0.18);
+  color-scheme: dark;
 }
 
 html {
-  scroll-behavior: smooth;
-  background-color: #06080c;
-  color: #f8fafc;
+  background: var(--ink);
 }
 
 body {
-  background-color: #06080c;
-  color: #f8fafc;
-  overflow-x: hidden;
+  background: var(--ink);
+  color: var(--ivory);
 }
 
-/* Custom sleek scrollbar */
+/* Lenis smooth scroll */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+::selection {
+  background: rgba(255, 122, 61, 0.35);
+  color: #fff;
+}
+
 ::-webkit-scrollbar {
-  width: 6px;
+  width: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #06080c;
+  background: var(--ink);
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.2);
-  border-radius: 9999px;
+  background: #2a241d;
+  border-radius: 8px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.4);
+  background: #3a3128;
 }
 
-/* Luxury frosted dark card */
-.chrono-card {
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.045) 0%,
-    rgba(255, 255, 255, 0.015) 100%
-  );
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-top-color: rgba(255, 255, 255, 0.14);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border-radius: 20px;
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.35s ease,
-    box-shadow 0.35s ease;
+@layer components {
+  /* Mono film-slate label */
+  .slate {
+    @apply font-mono text-[10.5px] uppercase tracking-[0.32em] text-mist;
+  }
+
+  .hairline {
+    @apply h-px w-full;
+    background: linear-gradient(90deg, transparent, var(--line-strong) 20%, var(--line-strong) 80%, transparent);
+  }
+
+  .glass {
+    background: linear-gradient(160deg, rgba(31, 26, 21, 0.72), rgba(15, 13, 11, 0.6));
+    border: 1px solid var(--line);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+  }
+
+  .text-ember-grad {
+    background: linear-gradient(100deg, #ffd3a8 0%, var(--gold) 30%, var(--ember) 65%, #ff5a2a 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .text-outline {
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(243, 236, 224, 0.35);
+  }
+
+  .btn-ember {
+    @apply relative inline-flex items-center gap-2.5 rounded-full px-6 py-3.5 text-sm font-semibold text-ink transition-transform duration-300;
+    background: linear-gradient(120deg, var(--gold), var(--ember));
+    box-shadow: 0 10px 40px -10px rgba(255, 122, 61, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  }
+  .btn-ember:hover {
+    transform: translateY(-2px);
+  }
+
+  .btn-ghost {
+    @apply relative inline-flex items-center gap-2.5 rounded-full px-6 py-3.5 text-sm font-semibold text-ivory transition-colors duration-300;
+    border: 1px solid var(--line-strong);
+    background: rgba(243, 236, 224, 0.03);
+  }
+  .btn-ghost:hover {
+    border-color: rgba(242, 181, 107, 0.5);
+    background: rgba(242, 181, 107, 0.06);
+  }
+
+  .chip {
+    @apply inline-flex items-center rounded-full px-3 py-1 font-mono text-[10.5px] uppercase tracking-[0.14em] text-ivory/80;
+    border: 1px solid var(--line);
+    background: rgba(243, 236, 224, 0.035);
+  }
+
+  .field {
+    @apply w-full rounded-xl bg-ink-900/60 px-4 py-3.5 text-sm text-ivory placeholder:text-dim outline-none transition-colors;
+    border: 1px solid var(--line);
+  }
+  .field:focus {
+    border-color: rgba(242, 181, 107, 0.55);
+    box-shadow: 0 0 0 4px rgba(255, 122, 61, 0.08);
+  }
 }
 
-.chrono-card:hover {
-  border-color: rgba(255, 255, 255, 0.16);
-  box-shadow: 0 20px 50px -15px rgba(0, 0, 0, 0.7);
+/* Film grain + vignette overlays */
+.grain {
+  pointer-events: none;
+  position: fixed;
+  inset: -50%;
+  z-index: 70;
+  opacity: 0.075;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-/* Micro uppercase label */
-.chrono-label {
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  color: #64748b;
+.vignette {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  background: radial-gradient(ellipse 120% 90% at 50% 45%, transparent 45%, rgba(0, 0, 0, 0.75) 100%);
 }
 
-/* Pill badge */
-.chrono-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 12px;
-  border-radius: 9999px;
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: #cbd5e1;
-}
-
-/* Primary glowing pill CTA */
-.chrono-btn-primary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 11px 24px;
-  border-radius: 9999px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: #ffffff;
-  transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
-  cursor: pointer;
-}
-
-.chrono-btn-primary:hover {
-  transform: translateY(-1px);
-  filter: brightness(1.12);
-}
-
-/* Secondary outline pill button */
-.chrono-btn-ghost {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 11px 22px;
-  border-radius: 9999px;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: #cbd5e1;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  transition: all 0.25s ease;
-  cursor: pointer;
-}
-
-.chrono-btn-ghost:hover {
-  color: #ffffff;
-  background: rgba(255, 255, 255, 0.09);
-  border-color: rgba(255, 255, 255, 0.25);
-}
-
-/* Form input */
-.chrono-input {
-  width: 100%;
-  padding: 13px 16px;
-  border-radius: 14px;
-  font-size: 14px;
-  color: #f8fafc;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  outline: none;
-  transition: border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
-}
-
-.chrono-input::placeholder {
-  color: #475569;
-}
-
-.chrono-input:focus {
-  background: rgba(255, 255, 255, 0.05);
-  border-color: rgba(56, 189, 248, 0.5);
-  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.12);
-}
-
-/* Subtle section divider */
-.chrono-divider {
-  height: 1px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(255, 255, 255, 0.09) 30%,
-    rgba(255, 255, 255, 0.14) 50%,
-    rgba(255, 255, 255, 0.09) 70%,
-    transparent
-  );
+@media (prefers-reduced-motion: reduce) {
+  .grain {
+    animation: none !important;
+  }
+  .animate-marquee,
+  .animate-marquee-slow,
+  .animate-scrollcue {
+    animation: none !important;
+  }
 }

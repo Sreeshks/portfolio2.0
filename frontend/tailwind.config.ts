@@ -9,73 +9,53 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ["var(--font-inter)", "system-ui", "sans-serif"],
+        display: ["var(--font-display)", "Georgia", "serif"],
+        sans: ["var(--font-sans)", "system-ui", "sans-serif"],
+        mono: ["var(--font-mono)", "ui-monospace", "monospace"],
       },
       colors: {
-        obsidian: "#0a0a0b",
-        void: "#060608",
-        steel: {
-          50:  "#f0f2f5",
-          100: "#d8dde4",
-          200: "#b0bac6",
-          300: "#8894a3",
-          400: "#606e7e",
-          500: "#3e4a58",
-          600: "#2a333f",
-          700: "#1a2028",
-          800: "#10151b",
-          900: "#080b0f",
+        ink: {
+          DEFAULT: "#0a0907",
+          900: "#070605",
+          800: "#0f0d0b",
+          700: "#16130f",
+          600: "#1f1a15",
         },
-        chrome: {
-          light:  "#e8ecf0",
-          mid:    "#b8c0c9",
-          dark:   "#6b7580",
-          bright: "#f5f7fa",
+        ivory: "#f3ece0",
+        mist: "#a39a8c",
+        dim: "#6d665c",
+        ember: {
+          DEFAULT: "#ff7a3d",
+          soft: "#ff9a62",
+          deep: "#e2531c",
         },
-      },
-      backgroundImage: {
-        "metal-dark":
-          "linear-gradient(135deg, #0a0a0b 0%, #111317 40%, #0d1017 100%)",
-        "metal-card":
-          "linear-gradient(135deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.02) 100%)",
-        "chrome-shine":
-          "linear-gradient(135deg, #ffffff 0%, #c8d0d9 30%, #6b7580 60%, #d0d7e0 80%, #ffffff 100%)",
-        "silver-btn":
-          "linear-gradient(135deg, #2a2f38 0%, #1a1f28 50%, #2e3440 100%)",
-      },
-      boxShadow: {
-        "metal":    "0 8px 32px rgba(0,0,0,0.6), 0 1px 0 rgba(255,255,255,0.08) inset",
-        "metal-lg": "0 20px 60px rgba(0,0,0,0.8), 0 1px 0 rgba(255,255,255,0.1) inset",
-        "glow-sm":  "0 0 20px rgba(180,190,200,0.12)",
-        "glow":     "0 0 40px rgba(180,190,200,0.18)",
-        "glow-lg":  "0 0 80px rgba(180,190,200,0.22)",
+        gold: "#f2b56b",
+        teal: "#4fd1c5",
       },
       keyframes: {
-        shimmer: {
-          "0%":   { backgroundPosition: "-200% center" },
-          "100%": { backgroundPosition: "200% center" },
+        marquee: {
+          "0%": { transform: "translate3d(0,0,0)" },
+          "100%": { transform: "translate3d(-50%,0,0)" },
         },
-        float: {
-          "0%, 100%": { transform: "translateY(0px)" },
-          "50%":      { transform: "translateY(-14px)" },
+        grain: {
+          "0%, 100%": { transform: "translate(0, 0)" },
+          "20%": { transform: "translate(-4%, 3%)" },
+          "40%": { transform: "translate(3%, -5%)" },
+          "60%": { transform: "translate(-6%, -2%)" },
+          "80%": { transform: "translate(5%, 4%)" },
         },
-        pulse_ring: {
-          "0%":   { transform: "scale(1)",   opacity: "0.6" },
-          "100%": { transform: "scale(1.55)", opacity: "0" },
-        },
-        orb_drift: {
-          "0%,100%": { transform: "translate(0px, 0px) scale(1)" },
-          "33%":     { transform: "translate(40px, -30px) scale(1.05)" },
-          "66%":     { transform: "translate(-25px, 20px) scale(0.96)" },
+        scrollcue: {
+          "0%": { transform: "scaleY(0)", transformOrigin: "top" },
+          "45%": { transform: "scaleY(1)", transformOrigin: "top" },
+          "55%": { transform: "scaleY(1)", transformOrigin: "bottom" },
+          "100%": { transform: "scaleY(0)", transformOrigin: "bottom" },
         },
       },
       animation: {
-        shimmer:    "shimmer 3s linear infinite",
-        float:      "float 6s ease-in-out infinite",
-        pulse_ring: "pulse_ring 2s ease-out infinite",
-        orb1:       "orb_drift 18s ease-in-out infinite",
-        orb2:       "orb_drift 24s ease-in-out infinite reverse",
-        orb3:       "orb_drift 20s ease-in-out infinite 4s",
+        marquee: "marquee 40s linear infinite",
+        "marquee-slow": "marquee 60s linear infinite",
+        grain: "grain 0.9s steps(4) infinite",
+        scrollcue: "scrollcue 2.4s cubic-bezier(0.65,0,0.35,1) infinite",
       },
     },
   },

@@ -2,17 +2,12 @@
 
 import React, { useMemo } from "react";
 import Link from "next/link";
-import { motion, useReducedMotion } from "framer-motion";
-import {
-  ArrowLeft,
-  ArrowUpRight,
-  CheckCircle2,
-  ExternalLink,
-  Github,
-  Layers,
-} from "lucide-react";
+import { motion, useScroll, useTransform } from "framer-motion";
+import { ArrowRight, ArrowUpRight, Github, Globe } from "lucide-react";
 import type { Profile, Project } from "@/types/portfolio";
-import { LogoMark } from "./LogoMark";
+import { splitTitle } from "@/lib/hooks";
+import { SubHeader } from "./cinema/SubHeader";
+import { CropMarks, EASE, Magnetic, MaskLine } from "./cinema/ui";
 
 interface ProjectDetailClientProps {
   project: Project;
@@ -26,334 +21,219 @@ interface FeatureBlock {
   bullets: string[];
 }
 
-function parseDescription(text: string): {
-  lead: string;
-  blocks: FeatureBlock[];
-} {
+function parseDescription(text: string): { lead: string; blocks: FeatureBlock[] } {
   const rawSections = text
     .split(/\n\s*\n/)
     .map((s) => s.trim())
     .filter(Boolean);
+  if (rawSections.length === 0) return { lead: "", blocks: [] };
 
-  if (rawSections.length === 0) {
-    return { lead: "", blocks: [] };
-  }
-
-  const lead = rawSections[0];
-  const rest = rawSections.slice(1);
-
-  const blocks: FeatureBlock[] = rest.map((section) => {
+  const [lead, ...rest] = rawSections;
+  const blocks = rest.map((section) => {
     const lines = section
       .split("\n")
       .map((l) => l.trim())
       .filter(Boolean);
-
     let heading: string | undefined;
     const paragraphs: string[] = [];
     const bullets: string[] = [];
-
     lines.forEach((line, idx) => {
-      if (line.startsWith("•") || line.startsWith("-") || line.startsWith("*")) {
-        bullets.push(line.replace(/^[•\-*]\s*/, ""));
-      } else if (idx === 0 && lines.length > 1 && line.length < 70) {
-        heading = line;
-      } else {
-        paragraphs.push(line);
-      }
+      if (/^[•\-*]/.test(line)) bullets.push(line.replace(/^[•\-*]\s*/, ""));
+      else if (idx === 0 && lines.length > 1 && line.length < 70) heading = line;
+      else paragraphs.push(line);
     });
-
     return { heading, paragraphs, bullets };
   });
-
   return { lead, blocks };
 }
 
-export function ProjectDetailClient({
-  project,
-  allProjects,
-  profile,
-}: ProjectDetailClientProps) {
-  const prefersReduced = useReducedMotion();
-  const { lead, blocks } = useMemo(
-    () => parseDescription(project.description || ""),
-    [project.description]
-  );
+export function ProjectDetailClient({ project, allProjects, profile }: ProjectDetailClientProps) {
+  const { lead, blocks } = useMemo(() => parseDescription(project.description || ""), [project.description]);
+  const { main, sub } = splitTitle(project.title);
+  const index = allProjects.findIndex((p) => p.id === project.id);
+  const next = allProjects.length > 1 ? allProjects[(index + 1) % allProjects.length] : null;
+  const nextTitle = next ? splitTitle(next.title) : null;
 
-  const others = useMemo(
-    () => allProjects.filter((p) => p.id !== project.id).slice(0, 4),
-    [allProjects, project.id]
-  );
-
-  const accentHex = project.featured ? "#0284c7" : "#d97706";
-  const glowRgba = project.featured
-    ? "rgba(14, 165, 233, 0.28)"
-    : "rgba(217, 119, 6, 0.26)";
+  const { scrollY } = useScroll();
+  const posterRotate = useTransform(scrollY, [0, 700], [18, 0]);
+  const posterScale = useTransform(scrollY, [0, 700], [0.9, 1]);
+  const titleY = useTransform(scrollY, [0, 600], [0, -80]);
 
   return (
-    <div className="min-h-screen bg-[#06080c] text-[#f8fafc] relative overflow-x-hidden">
-      {/* Ambient Radial Glow */}
-      <div
-        aria-hidden="true"
-        className="fixed inset-0 pointer-events-none z-0"
-        style={{
-          background: `radial-gradient(ellipse 60% 50% at 62% 32%, ${glowRgba} 0%, rgba(6, 8, 12, 0.45) 55%, #06080c 100%)`,
-        }}
-      />
+    <>
+      <SubHeader name={profile?.name || "Portfolio"} backHref="/projects" backLabel="All productions" />
 
-      {/* Top Minimal Header */}
-      <header className="sticky top-0 z-40 bg-[#06080c]/80 backdrop-blur-xl border-b border-white/[0.07]">
-        <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between gap-4">
-          <Link
-            href="/#projects"
-            className="inline-flex items-center gap-2.5 text-[11px] font-semibold tracking-[0.2em] uppercase text-slate-300 hover:text-white transition-colors"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            <span>Back to Projects</span>
-          </Link>
-
-          <Link href="/" className="flex items-center gap-2.5">
-            <LogoMark
-              name={profile?.name || "Portfolio"}
-              logoUrl={profile?.logo_url}
-              size="sm"
-            />
-          </Link>
-        </div>
-      </header>
-
-      <main className="relative z-10 max-w-7xl mx-auto px-6 py-12 space-y-16">
-        {/* ── Hero Detail Stage (Chronoswiss watch detail style) ── */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-          {/* Left Info */}
-          <motion.div
-            initial={
-              prefersReduced
-                ? { opacity: 0 }
-                : { opacity: 0, y: 18, filter: "blur(8px)" }
-            }
-            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-            className="lg:col-span-6 space-y-6 order-2 lg:order-1"
-          >
-            <div className="flex flex-wrap items-center gap-3">
-              <span className="chrono-badge">
-                <span
-                  className="w-1.5 h-1.5 rounded-full"
-                  style={{
-                    backgroundColor: accentHex,
-                    boxShadow: `0 0 8px ${accentHex}`,
-                  }}
-                />
-                {project.featured
-                  ? "Featured Project"
-                  : `PRJ // ${String(project.id).padStart(2, "0")}`}
-              </span>
-            </div>
-
-            <h1
-              className="font-extrabold uppercase tracking-tight leading-[1.04] text-white"
-              style={{ fontSize: "clamp(2rem, 4.2vw, 3.6rem)" }}
+      <main className="relative px-5 pb-20 pt-36 sm:px-8 sm:pt-44">
+        <div className="mx-auto max-w-7xl">
+          {/* Title card */}
+          <motion.div style={{ y: titleY }}>
+            <motion.div
+              initial={{ opacity: 0, x: -14 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.8, ease: EASE }}
+              className="flex flex-wrap items-center gap-4"
             >
-              {project.title}
+              <span className="slate text-gold">Production No. {String(index + 1).padStart(2, "0")}</span>
+              <span className="h-px w-10 bg-gold/40" />
+              {project.featured && <span className="slate">Featured presentation</span>}
+            </motion.div>
+            <h1 className="mt-6 font-display text-[clamp(3.2rem,10vw,8.5rem)] leading-[0.9] tracking-[-0.02em]">
+              <MaskLine animateNow delay={0.05}>
+                {main}
+              </MaskLine>
+              {sub && (
+                <MaskLine animateNow delay={0.15} className="pr-3 text-[0.42em] italic leading-[1.1] text-ember-grad">
+                  {sub}
+                </MaskLine>
+              )}
             </h1>
 
-            {lead && (
-              <p className="text-sm sm:text-base leading-relaxed text-slate-300 max-w-xl">
-                {lead}
-              </p>
-            )}
-
-            {/* Tech Stack Pills */}
-            {project.tech_stack.length > 0 && (
-              <div className="space-y-2 pt-1">
-                <p className="chrono-label">TECH STACK</p>
-                <div className="flex flex-wrap gap-2">
-                  {project.tech_stack.map((tech) => (
-                    <span
-                      key={tech}
-                      className="px-3.5 py-1.5 rounded-full text-[10px] font-semibold tracking-[0.16em] uppercase bg-white/[0.04] border border-white/10 text-slate-200"
-                    >
-                      {tech}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Action CTAs */}
-            <div className="flex flex-wrap items-center gap-3 pt-2">
+            <motion.div
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.9, delay: 0.5, ease: EASE }}
+              className="mt-10 flex flex-wrap items-center gap-3"
+            >
               {project.live_url && (
-                <a
-                  href={project.live_url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="chrono-btn-primary"
-                  style={{
-                    backgroundColor: accentHex,
-                    boxShadow: `0 8px 28px -6px ${glowRgba}`,
-                  }}
-                >
-                  <span>
-                    {project.live_url.includes("play.google.com")
-                      ? "View on Google Play"
-                      : "Open Live App"}
-                  </span>
-                  <ExternalLink className="w-3.5 h-3.5" />
-                </a>
+                <Magnetic>
+                  <a href={project.live_url} target="_blank" rel="noreferrer" className="btn-ember">
+                    <Globe className="h-4 w-4" /> Watch it live
+                  </a>
+                </Magnetic>
               )}
               {project.github_url && (
-                <a
-                  href={project.github_url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="chrono-btn-ghost"
-                >
-                  <Github className="w-3.5 h-3.5" />
-                  <span>Source Code</span>
-                </a>
+                <Magnetic>
+                  <a href={project.github_url} target="_blank" rel="noreferrer" className="btn-ghost">
+                    <Github className="h-4 w-4 text-gold" /> Source
+                  </a>
+                </Magnetic>
               )}
-            </div>
+            </motion.div>
           </motion.div>
 
-          {/* Right/Center Visual Showcase */}
-          <motion.div
-            initial={
-              prefersReduced
-                ? { opacity: 0 }
-                : { opacity: 0, scale: 0.9, filter: "blur(18px)" }
-            }
-            animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
-            transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-6 flex justify-center order-1 lg:order-2"
-          >
-            <div className="relative w-full max-w-lg">
-              <div
-                aria-hidden="true"
-                className="absolute -inset-6 rounded-3xl pointer-events-none"
-                style={{
-                  background: `radial-gradient(circle, ${glowRgba} 0%, transparent 68%)`,
-                  filter: "blur(32px)",
-                }}
-              />
+          {/* Poster on a tilted screen */}
+          {project.image_url && (
+            <motion.div
+              initial={{ opacity: 0, y: 80 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 1.4, delay: 0.3, ease: EASE }}
+              className="mt-16 [perspective:1600px]"
+            >
+              <motion.div
+                style={{ rotateX: posterRotate, scale: posterScale, transformOrigin: "50% 100%" }}
+                className="relative overflow-hidden rounded-[30px] border border-ivory/10 bg-ink-800 shadow-[0_80px_160px_-40px_rgba(0,0,0,0.95),0_0_120px_-40px_rgba(255,122,61,0.4)]"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={project.image_url} alt={project.title} className="max-h-[78vh] w-full object-contain" />
+                <CropMarks className="inset-5" />
+              </motion.div>
+            </motion.div>
+          )}
 
-              <div className="chrono-card p-3 sm:p-4 relative z-10 overflow-hidden">
-                {project.image_url ? (
-                  <img
-                    src={project.image_url}
-                    alt={project.title}
-                    className="w-full max-h-[460px] object-contain rounded-2xl mx-auto"
-                  />
-                ) : (
-                  <div className="h-72 sm:h-96 rounded-2xl bg-[#090c12] flex flex-col items-center justify-center gap-3">
-                    <Layers className="w-12 h-12 text-sky-400" />
-                    <span className="chrono-label">{project.title}</span>
+          {/* Body */}
+          <div className="mt-24 grid grid-cols-1 gap-14 lg:grid-cols-12">
+            <aside className="lg:col-span-4">
+              <div className="space-y-10 lg:sticky lg:top-32">
+                <div>
+                  <span className="slate text-gold">Credits &mdash; Stack</span>
+                  <div className="mt-5 flex flex-wrap gap-2">
+                    {project.tech_stack.map((t) => (
+                      <span key={t} className="chip">
+                        {t}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+                {profile && (
+                  <div>
+                    <span className="slate text-gold">Directed by</span>
+                    <p className="mt-3 font-display text-2xl">{profile.name}</p>
+                    <p className="text-sm text-mist">{profile.role}</p>
                   </div>
                 )}
               </div>
-            </div>
-          </motion.div>
-        </div>
+            </aside>
 
-        {/* ── Detailed Feature Modules (if multi-section description exists) ── */}
-        {blocks.length > 0 && (
-          <section className="space-y-8">
-            <div className="space-y-2">
-              <span className="chrono-label">SPECIFICATIONS // MODULES</span>
-              <h2 className="text-2xl sm:text-3xl font-extrabold uppercase tracking-tight text-white">
-                Key Features &amp; Architecture
-              </h2>
-            </div>
-
-            <div className="chrono-divider" />
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              {blocks.map((block, idx) => (
-                <motion.div
-                  key={idx}
-                  initial={{ opacity: 0, y: 16 }}
+            <article className="space-y-14 lg:col-span-8">
+              {lead && (
+                <motion.p
+                  initial={{ opacity: 0, y: 30 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: "-40px" }}
-                  transition={{ duration: 0.4, delay: idx * 0.05 }}
-                  className="chrono-card p-6 space-y-4"
+                  viewport={{ once: true }}
+                  transition={{ duration: 1, ease: EASE }}
+                  className="font-display text-[clamp(1.6rem,2.8vw,2.4rem)] leading-[1.25] text-ivory"
                 >
-                  {block.heading && (
-                    <div className="flex items-center justify-between gap-2 pb-2 border-b border-white/[0.06]">
-                      <h3 className="text-sm font-bold uppercase tracking-wide text-white">
-                        {block.heading}
-                      </h3>
-                      <span className="chrono-label">
-                        {String(idx + 1).padStart(2, "0")}
-                      </span>
-                    </div>
-                  )}
+                  {lead}
+                </motion.p>
+              )}
 
-                  {block.paragraphs.map((p, pIdx) => (
-                    <p
-                      key={pIdx}
-                      className="text-sm text-slate-300 leading-relaxed"
-                    >
+              {blocks.map((b, i) => (
+                <motion.section
+                  key={i}
+                  initial={{ opacity: 0, y: 40 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: "-10%" }}
+                  transition={{ duration: 1, ease: EASE }}
+                  className="space-y-5 border-t border-ivory/10 pt-10"
+                >
+                  {b.heading && (
+                    <h2 className="flex items-baseline gap-4 font-display text-3xl">
+                      <span className="font-mono text-xs text-gold">{String(i + 1).padStart(2, "0")}</span>
+                      {b.heading}
+                    </h2>
+                  )}
+                  {b.paragraphs.map((p, j) => (
+                    <p key={j} className="leading-relaxed text-mist">
                       {p}
                     </p>
                   ))}
-
-                  {block.bullets.length > 0 && (
-                    <ul className="space-y-2.5">
-                      {block.bullets.map((b, bIdx) => (
-                        <li
-                          key={bIdx}
-                          className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-300 leading-relaxed"
-                        >
-                          <CheckCircle2
-                            className="w-4 h-4 shrink-0 mt-0.5"
-                            style={{ color: accentHex }}
-                          />
-                          <span>{b}</span>
+                  {b.bullets.length > 0 && (
+                    <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      {b.bullets.map((x, j) => (
+                        <li key={j} className="glass flex gap-3 rounded-2xl p-4 text-sm leading-relaxed text-ivory/85">
+                          <span className="text-ember">&#10022;</span>
+                          <span>{x}</span>
                         </li>
                       ))}
                     </ul>
                   )}
-                </motion.div>
+                </motion.section>
               ))}
-            </div>
-          </section>
-        )}
+            </article>
+          </div>
 
-        {/* ── Other Projects Switcher (inspired by video's VARIOUS MODELS bar) ── */}
-        {others.length > 0 && (
-          <section className="space-y-6 pt-4">
-            <div className="chrono-divider" />
-            <div className="flex items-center justify-between">
-              <span className="chrono-label">EXPLORE // OTHER PROJECTS</span>
-              <Link
-                href="/#projects"
-                className="text-[10px] font-semibold tracking-[0.2em] uppercase text-sky-400 hover:text-sky-300 transition-colors"
-              >
-                View All
-              </Link>
-            </div>
+          {/* Next production */}
+          {next && nextTitle && (
+            <Link href={`/projects/${next.id}`} className="group relative mt-36 block overflow-hidden rounded-[30px] border border-ivory/10">
+              {next.image_url && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={next.image_url}
+                  alt=""
+                  className="absolute inset-0 h-full w-full scale-110 object-cover opacity-20 blur-[2px] transition-all duration-[1.2s] ease-out group-hover:scale-100 group-hover:opacity-40 group-hover:blur-0"
+                />
+              )}
+              <div className="absolute inset-0 bg-gradient-to-r from-ink via-ink/80 to-ink/30" />
+              <div className="relative flex flex-col gap-6 p-8 sm:p-14 md:flex-row md:items-end md:justify-between">
+                <div>
+                  <span className="slate text-gold">Up next</span>
+                  <p className="mt-4 font-display text-[clamp(2.6rem,7vw,6rem)] leading-[0.9]">{nextTitle.main}</p>
+                  {nextTitle.sub && <p className="mt-3 italic text-mist">{nextTitle.sub}</p>}
+                </div>
+                <span className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-gold to-ember text-ink transition-transform duration-500 group-hover:scale-110">
+                  <ArrowRight className="h-7 w-7 transition-transform duration-500 group-hover:translate-x-1" />
+                </span>
+              </div>
+            </Link>
+          )}
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              {others.map((other) => (
-                <Link
-                  key={other.id}
-                  href={`/projects/${other.id}`}
-                  className="chrono-card p-4 group flex items-center justify-between gap-3 hover:-translate-y-1"
-                >
-                  <div className="min-w-0 space-y-1">
-                    <p className="chrono-label truncate">
-                      {other.tech_stack.slice(0, 2).join(" • ") || "PROJECT"}
-                    </p>
-                    <p className="text-xs font-bold uppercase tracking-wide text-white group-hover:text-sky-300 transition-colors truncate">
-                      {other.title}
-                    </p>
-                  </div>
-                  <ArrowUpRight className="w-4 h-4 text-slate-500 group-hover:text-white shrink-0 transition-colors" />
-                </Link>
-              ))}
-            </div>
-          </section>
-        )}
+          <div className="mt-16 flex justify-center">
+            <Link href="/projects" className="slate inline-flex items-center gap-2 hover:text-gold">
+              Browse the full archive <ArrowUpRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+        </div>
       </main>
-    </div>
+    </>
   );
 }
