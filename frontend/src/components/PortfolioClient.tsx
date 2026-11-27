@@ -106,10 +106,13 @@ export function PortfolioClient() {
         {showIntro && (
           <div className="fixed inset-0 z-50 flex items-center justify-center pointer-events-none">
             <motion.div
-              initial={{ rotateY: -90, scale: 0.6, opacity: 0 }}
-              animate={{ rotateY: 0, scale: 1, opacity: 1 }}
-              transition={{ delay: 0.15, duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
-              style={{ perspective: 1000 }}
+              initial={{ rotateY: -180, scale: 0.7, opacity: 0 }}
+              animate={{ rotateY: [-180, 0, 360], scale: [0.7, 1.05, 1], opacity: 1 }}
+              transition={{
+                duration: 1.6,
+                ease: [0.16, 1, 0.3, 1],
+              }}
+              style={{ perspective: 1100, transformStyle: "preserve-3d" }}
             >
               <LogoMark
                 name={profile.name}
