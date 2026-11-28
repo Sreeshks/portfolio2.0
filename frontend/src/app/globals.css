@@ -3,6 +3,9 @@
 @tailwind utilities;
 
 :root {
+  --font-display: "Instrument Serif";
+  --font-sans: "Manrope";
+  --font-mono: "JetBrains Mono";
   --ink: #0a0907;
   --ivory: #f3ece0;
   --mist: #a39a8c;
