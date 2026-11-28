@@ -6,10 +6,21 @@ import type {
   Skill,
 } from "@/types/portfolio";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+const SERVER_API_URL = (
+  process.env.BACKEND_API_URL ||
+  process.env.NEXT_PUBLIC_API_URL ||
+  "http://localhost:8000"
+).replace(/\/$/, "");
 
 async function fetchJson<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${API_URL}${path}`, {
+  // In the browser, route through the same-origin Next.js proxy (/api/backend/...)
+  // so HTTPS sites never hit mixed-content or CORS errors when talking to the backend.
+  const isBrowser = typeof window !== "undefined";
+  const url = isBrowser
+    ? `/api/backend${path.replace(/^\/api/, "")}`
+    : `${SERVER_API_URL}${path}`;
+
+  const res = await fetch(url, {
     ...init,
     cache: "no-store",
   });
