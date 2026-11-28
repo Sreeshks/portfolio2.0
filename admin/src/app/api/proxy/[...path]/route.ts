@@ -1,10 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
 
-const BACKEND_URL = (
-  process.env.BACKEND_API_URL ||
-  process.env.NEXT_PUBLIC_API_URL ||
-  "http://localhost:8000"
-).replace(/\/$/, "");
+function normalizeBaseUrl(raw: string | undefined): string {
+  const trimmed = (raw || "").trim().replace(/\/$/, "");
+  if (!trimmed) return "http://localhost:8000";
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  if (trimmed.startsWith("localhost") || trimmed.startsWith("127.0.0.1")) {
+    return `http://${trimmed}`;
+  }
+  return `https://${trimmed}`;
+}
+
+const BACKEND_URL = normalizeBaseUrl(
+  process.env.BACKEND_API_URL || process.env.NEXT_PUBLIC_API_URL
+);
 
 async function proxyRequest(
   request: NextRequest,

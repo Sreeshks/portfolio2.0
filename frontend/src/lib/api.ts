@@ -6,15 +6,21 @@ import type {
   Skill,
 } from "@/types/portfolio";
 
-const PUBLIC_API_URL = (
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000"
-).replace(/\/$/, "");
+function normalizeBaseUrl(raw: string | undefined): string {
+  const trimmed = (raw || "").trim().replace(/\/$/, "");
+  if (!trimmed) return "http://localhost:8000";
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  if (trimmed.startsWith("localhost") || trimmed.startsWith("127.0.0.1")) {
+    return `http://${trimmed}`;
+  }
+  return `https://${trimmed}`;
+}
 
-const SERVER_API_URL = (
-  process.env.BACKEND_API_URL ||
-  process.env.NEXT_PUBLIC_API_URL ||
-  "http://localhost:8000"
-).replace(/\/$/, "");
+const PUBLIC_API_URL = normalizeBaseUrl(process.env.NEXT_PUBLIC_API_URL);
+
+const SERVER_API_URL = normalizeBaseUrl(
+  process.env.BACKEND_API_URL || process.env.NEXT_PUBLIC_API_URL
+);
 
 function resolveUrl(path: string): string {
   if (typeof window === "undefined") {
