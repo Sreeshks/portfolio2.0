@@ -4,7 +4,11 @@ function normalizeBaseUrl(raw: string | undefined): string {
   const trimmed = (raw || "").trim().replace(/\/$/, "");
   if (!trimmed) return "http://localhost:8000";
   if (/^https?:\/\//i.test(trimmed)) return trimmed;
-  if (trimmed.startsWith("localhost") || trimmed.startsWith("127.0.0.1")) {
+  if (
+    trimmed.startsWith("localhost") ||
+    trimmed.startsWith("127.0.0.1") ||
+    trimmed.endsWith(".sslip.io")
+  ) {
     return `http://${trimmed}`;
   }
   return `https://${trimmed}`;
