@@ -6,21 +6,32 @@ import type {
   Skill,
 } from "@/types/portfolio";
 
+const PUBLIC_API_URL = (
+  process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000"
+).replace(/\/$/, "");
+
 const SERVER_API_URL = (
   process.env.BACKEND_API_URL ||
   process.env.NEXT_PUBLIC_API_URL ||
   "http://localhost:8000"
 ).replace(/\/$/, "");
 
-async function fetchJson<T>(path: string, init?: RequestInit): Promise<T> {
-  // In the browser, route through the same-origin Next.js proxy (/api/backend/...)
-  // so HTTPS sites never hit mixed-content or CORS errors when talking to the backend.
-  const isBrowser = typeof window !== "undefined";
-  const url = isBrowser
-    ? `/api/backend${path.replace(/^\/api/, "")}`
-    : `${SERVER_API_URL}${path}`;
+function resolveUrl(path: string): string {
+  if (typeof window === "undefined") {
+    return `${SERVER_API_URL}${path}`;
+  }
+  // If the page is HTTPS and the configured API URL is plain HTTP (non-localhost),
+  // browsers block it as mixed-content — route via Next.js same-origin proxy instead.
+  const isHttpsPage = window.location.protocol === "https:";
+  const isHttpApi = PUBLIC_API_URL.startsWith("http://");
+  if (isHttpsPage && isHttpApi) {
+    return `/api/backend${path.replace(/^\/api/, "")}`;
+  }
+  return `${PUBLIC_API_URL}${path}`;
+}
 
-  const res = await fetch(url, {
+async function fetchJson<T>(path: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(resolveUrl(path), {
     ...init,
     cache: "no-store",
   });
